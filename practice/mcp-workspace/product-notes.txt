@@ -1,0 +1,6 @@
+Product Name: Premium Soap
+Price: 100
+Quantity: 25
+
+Description:
+A gentle cleansing soap suitable for everyday use.
