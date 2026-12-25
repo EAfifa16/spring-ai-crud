@@ -101,3 +101,12 @@ jobs:
           # Image name : spring-ai-crud
           # Image tag  : latest
           tags: spring-ai-crud:latest
+
+          # --------------------------------------------------
+          # DOCKER LAYER CACHING
+          # --------------------------------------------------
+          # Reads previously cached Docker layers from GitHub Actions.
+          cache-from: type=gha
+          # Saves newly created Docker layers to GitHub Actions cache.
+          # mode=max caches intermediate build stages as well.
+          cache-to: type=gha,mode=max
