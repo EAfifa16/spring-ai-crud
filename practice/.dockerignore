@@ -1,0 +1,6 @@
+.git
+.idea
+target
+logs
+*.log
+mcp-workspace

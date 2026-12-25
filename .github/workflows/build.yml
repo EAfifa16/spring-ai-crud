@@ -1,5 +1,5 @@
 
-name: Spring Boot CI
+name: Spring Boot CI and Docker Build
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    name: Build and Test
+    name: Maven Build and Docker Image
     runs-on: ubuntu-latest
 
     steps:
@@ -28,3 +28,14 @@ jobs:
 
       - name: Build Spring Boot application
         run: mvn -B -f practice/pom.xml clean verify
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./practice
+          file: ./practice/Dockerfile
+          push: false
+          tags: spring-ai-crud:latest
