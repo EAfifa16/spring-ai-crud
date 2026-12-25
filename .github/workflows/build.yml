@@ -24,6 +24,7 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+          cache-dependency-path: practice/pom.xml
 
-      - name: Build and run tests
-        run: mvn -B clean verify
+      - name: Build Spring Boot application
+        run: mvn -B -f practice/pom.xml clean verify
