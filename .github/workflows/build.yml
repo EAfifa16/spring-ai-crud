@@ -13,6 +13,7 @@ name: Spring Boot CI and Docker Build
 
 # Defines when this workflow should execute.
 on:
+
   # Trigger the workflow whenever code is pushed to main.
   push:
     branches:
@@ -23,16 +24,20 @@ on:
 # JOBS
 # ============================================================
 
-# A workflow can contain multiple jobs. Here, we have one job named "build".
+# A workflow can contain multiple jobs.
+# Here, we have one job named "build".
 jobs:
 
   build:
-    # Display name of the job in GitHub Actions.
+
+    # Display name of the job.
     name: Maven Build and Docker Image
+
     # Specifies the machine on which this job will execute.
     # GitHub provides a fresh Ubuntu virtual machine for this job.
     # We do not need Docker installed on our local Windows laptop.
     runs-on: ubuntu-latest
+
 
     # --------------------------------------------------------
     # JOB STEPS
@@ -42,20 +47,35 @@ jobs:
     # If a step fails, subsequent steps are skipped by default.
     steps:
 
+
+      # ------------------------------------------------------
+      # STEP 1: CHECKOUT SOURCE CODE
+      # ------------------------------------------------------
+
       # Downloads our GitHub repository into the runner.
       - name: Checkout source code
         uses: actions/checkout@v4
+
+
+      # ------------------------------------------------------
+      # STEP 2: SET UP JAVA 17
+      # ------------------------------------------------------
 
       # Installs and configures Java 17 on the GitHub runner.
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
+
           # Uses Eclipse Temurin as the JDK distribution.
           distribution: temurin
+
           # Specifies the Java version required by our project.
           java-version: '17'
-          # Enables Maven dependency caching, to use previously downloaded Maven dependencies
+
+          # Enables Maven dependency caching.
+          # Previously downloaded dependencies can be reused.
           cache: maven
+
           # Tells GitHub where our Maven pom.xml is located.
           cache-dependency-path: practice/pom.xml
 
@@ -65,6 +85,7 @@ jobs:
       # ------------------------------------------------------
 
       - name: Build Spring Boot application
+
         # -B                  : Runs Maven in batch mode.
         # -f                  : Specifies the location of pom.xml.
         # practice/pom.xml    : Our project's Maven configuration.
@@ -79,34 +100,66 @@ jobs:
       # STEP 4: SET UP DOCKER BUILDX
       # ------------------------------------------------------
 
-      # Configures Docker Buildx on the GitHub runner. Including build cache support.
+      # Configures Docker Buildx on the GitHub runner.
+      # Buildx supports advanced image building and caching.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
 
       # ------------------------------------------------------
-      # STEP 5: BUILD DOCKER IMAGE
+      # STEP 5: LOGIN TO DOCKER HUB
       # ------------------------------------------------------
 
-      - name: Build Docker image
+      # Authenticates GitHub Actions with Docker Hub.
+      # Credentials are retrieved securely from GitHub Secrets.
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+
+          # Docker Hub username stored in GitHub Secrets.
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+
+          # Docker Hub access token stored in GitHub Secrets.
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+
+      # ------------------------------------------------------
+      # STEP 6: BUILD AND PUBLISH DOCKER IMAGE
+      # ------------------------------------------------------
+
+      - name: Build and publish Docker image
         uses: docker/build-push-action@v6
         with:
-          # Specifies the Docker build context. Docker can access files inside the practice directory.
+
+          # Specifies the Docker build context.
+          # Docker can access files inside the practice directory.
           context: ./practice
+
           # Specifies the exact location of our Dockerfile.
           file: ./practice/Dockerfile
-          # Build the Docker image but do not push it to Docker Hub or any other container registry.
-          push: false
-          # Assigns a name and tag to the generated Docker image.
-          # Image name : spring-ai-crud
-          # Image tag  : latest
-          tags: spring-ai-crud:latest
+
+          # Pushes the generated image to Docker Hub.
+          push: true
+
+          # Docker Hub repository and image tags.
+          #
+          # latest:
+          # Always points to the latest published image.
+          #
+          # github.sha:
+          # Identifies the exact Git commit used to build the image.
+          tags: |
+            eafifa16/spring-practice:latest
+            eafifa16/spring-practice:${{ github.sha }}
+
 
           # --------------------------------------------------
           # DOCKER LAYER CACHING
           # --------------------------------------------------
+
           # Reads previously cached Docker layers from GitHub Actions.
           cache-from: type=gha
-          # Saves newly created Docker layers to GitHub Actions cache.
-          # mode=max caches intermediate build stages as well.
+
+          # Saves newly created Docker layers to GitHub Actions.
+          # mode=max also caches intermediate build stages.
           cache-to: type=gha,mode=max
