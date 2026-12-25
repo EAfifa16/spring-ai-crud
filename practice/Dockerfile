@@ -29,8 +29,25 @@ COPY mvnw .
 # This is required to execute ./mvnw on Linux.
 RUN chmod +x mvnw
 
+# ------------------------------------------------------------
+# DEPENDENCY CACHING
+# ------------------------------------------------------------
+
+# Downloads project dependencies before copying Java source code.
+# dependency:go-offline downloads dependencies and plugins required
+# for the Maven build wherever possible.
+#
+# Docker can reuse this layer if pom.xml and Maven configuration
+# remain unchanged.
+#
+# If only Java source code changes, Maven dependencies need not
+# be downloaded again.
+RUN ./mvnw -B dependency:go-offline
+
 # Copies the application source code into the container.
 # This includes Java classes, resources and test source files.
+# This is intentionally placed after dependency downloading
+# to improve Docker layer caching.
 COPY src ./src
 
 # Builds the Spring Boot application.
@@ -38,6 +55,7 @@ COPY src ./src
 # clean           : Removes previous build output.
 # package         : Compiles and packages the application into a JAR.
 # -DskipTests     : Skips test execution during Docker image creation.
+#                  Test execution is handled separately by GitHub Actions.
 # Output is generated inside /app/target/.
 RUN ./mvnw -B clean package -DskipTests
 
