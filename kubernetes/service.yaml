@@ -1,0 +1,22 @@
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: spring-ai-service
+  namespace: spring-ai
+
+spec:
+
+  # Exposes the application inside the cluster.
+  type: ClusterIP
+  # Selects Pods having this label.
+  selector:
+    app: spring-ai
+
+  ports:
+    - protocol: TCP
+      # Service port.
+      port: 8001
+      # Container port.
+      targetPort: 8001

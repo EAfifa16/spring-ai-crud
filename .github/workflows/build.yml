@@ -163,3 +163,16 @@ jobs:
           # Saves newly created Docker layers to GitHub Actions.
           # mode=max also caches intermediate build stages.
           cache-to: type=gha,mode=max
+
+
+      # ------------------------------------------------------
+      # STEP 7: VALIDATE KUBERNETES MANIFESTS
+      # ------------------------------------------------------
+
+      # Validates Kubernetes YAML against Kubernetes schemas.
+      # No Kubernetes cluster is required.
+
+      - name: Validate Kubernetes manifests
+        uses: docker://ghcr.io/yannh/kubeconform:latest
+        with:
+          args: "-summary practice/kubernetes/spring-ai.yaml"

@@ -1,0 +1,79 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: spring-ai-deployment
+  namespace: spring-ai
+
+spec:
+
+  # Number of application instances.
+  replicas: 1
+
+  # Identifies which Pods belong to this Deployment.
+  selector:
+    matchLabels:
+      app: spring-ai
+
+  # Configuration for the Pods.
+  template:
+    metadata:
+      labels:
+        app: spring-ai
+
+    spec:
+      containers:
+
+        - name: spring-ai-container
+          # Existing Docker Hub image.
+          image: eafifa16/spring-practice:latest
+          # Pull the image when creating a new container.
+          imagePullPolicy: Always
+          # Spring Boot application port.
+          ports:
+            - containerPort: 8001
+
+          # Load non-sensitive configuration.
+          envFrom:
+            - configMapRef:
+                name: spring-ai-config
+            - secretRef:
+                name: spring-ai-secret
+
+          # Check whether the application has started.
+          startupProbe:
+            tcpSocket:
+              port: 8001
+            periodSeconds: 10
+            failureThreshold: 30
+
+          # Check whether the application is alive.
+          livenessProbe:
+            tcpSocket:
+              port: 8001
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+          # Check whether the application can receive traffic.
+          readinessProbe:
+            tcpSocket:
+              port: 8001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          # Resource allocation.
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+
+  # Rolling update configuration.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
