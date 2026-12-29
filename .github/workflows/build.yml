@@ -169,10 +169,13 @@ jobs:
       # STEP 7: VALIDATE KUBERNETES MANIFESTS
       # ------------------------------------------------------
 
-      # Validates Kubernetes YAML against Kubernetes schemas.
-      # No Kubernetes cluster is required.
-
       - name: Validate Kubernetes manifests
         uses: docker://ghcr.io/yannh/kubeconform:latest
         with:
-          args: "-summary practice/kubernetes/spring-ai.yaml"
+          args: >-
+            -summary
+            kubernetes/namespace.yaml
+            kubernetes/configmap.yaml
+            kubernetes/secret.yaml
+            kubernetes/deployment.yaml
+            kubernetes/service.yaml
